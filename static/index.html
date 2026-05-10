@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Document Assistant MVP</title>
+    <link rel="stylesheet" href="/static/styles.css?v=upload-button-swap-1" />
+  </head>
+  <body>
+    <main class="shell">
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <div>
+            <div class="eyebrow-row">
+              <p class="eyebrow">Personal Edition</p>
+              <button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Switch theme"></button>
+            </div>
+            <h1>Document Assistant</h1>
+          </div>
+        </div>
+        <div>
+          <p class="subcopy">Upload once. Ask questions across your saved documents.</p>
+        </div>
+
+        <form id="uploadForm" class="upload-zone">
+          <label class="drop-zone" for="fileInput">
+            <input id="fileInput" name="files" type="file" multiple />
+            <span class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 16V8m0 0-3 3m3-3 3 3" />
+                <path d="M7 16.5a4.5 4.5 0 0 1 .8-8.93A5.5 5.5 0 0 1 18.5 9.2 3.8 3.8 0 0 1 18 16.5" />
+              </svg>
+            </span>
+            <span>Drop files or <strong>browse</strong></span>
+          </label>
+          <button type="submit">Upload and index</button>
+          <p class="format-row">TXT · CSV · XLSX · DOCX · PDF · IMG · AUDIO</p>
+          <p id="uploadStatus" class="muted status-text" aria-live="polite"></p>
+        </form>
+
+        <section class="document-list">
+          <div class="section-title">
+            <h2>Indexed Documents</h2>
+            <span id="docCount">0</span>
+          </div>
+          <div id="documents"></div>
+        </section>
+      </aside>
+
+      <section class="workspace">
+        <div class="ask-bar">
+          <input id="question" type="text" placeholder="Ask a question across your documents..." />
+          <button id="askButton" type="button">Ask</button>
+        </div>
+
+        <section class="answer-pane">
+          <div class="answer-header">
+            <p class="eyebrow">Answer</p>
+            <span id="provider" class="provider"><i></i>Waiting</span>
+          </div>
+          <div class="answer-canvas">
+            <div id="answer" class="answer is-empty">
+              <div class="prompt-empty">
+                <span class="spark-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 3l1.25 4.1L17 8.35l-3.75 1.25L12 13.7l-1.25-4.1L7 8.35l3.75-1.25L12 3z" />
+                    <path d="M18.5 12.5l.75 2.25 2.25.75-2.25.75-.75 2.25-.75-2.25-2.25-.75 2.25-.75.75-2.25z" />
+                    <path d="M5.5 13.5l.6 1.8 1.8.6-1.8.6-.6 1.8-.6-1.8-1.8-.6 1.8-.6.6-1.8z" />
+                  </svg>
+                </span>
+                <p>Upload a few documents, then try asking...</p>
+                <div class="prompt-list">
+                  <button class="prompt-chip" type="button" data-prompt="What are the key themes across all documents?">
+                    <span class="prompt-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M12 3v4" />
+                        <path d="M12 17v4" />
+                        <path d="M3 12h4" />
+                        <path d="M17 12h4" />
+                        <path d="M5.65 5.65l2.85 2.85" />
+                        <path d="M15.5 15.5l2.85 2.85" />
+                        <path d="M18.35 5.65L15.5 8.5" />
+                        <path d="M8.5 15.5l-2.85 2.85" />
+                      </svg>
+                    </span>
+                    <span class="prompt-label">What are the key themes across all documents?</span>
+                  </button>
+                  <button class="prompt-chip" type="button" data-prompt="Summarise the combined plan in 3 bullet points">
+                    <span class="prompt-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M9 9H7.5a2.5 2.5 0 1 1 2.5-2.5V9Z" />
+                        <path d="M15 9h1.5A2.5 2.5 0 1 0 14 6.5V9Z" />
+                        <path d="M9 15H7.5A2.5 2.5 0 1 0 10 17.5V15Z" />
+                        <path d="M15 15h1.5A2.5 2.5 0 1 1 14 17.5V15Z" />
+                        <path d="M9 9h6v6H9z" />
+                      </svg>
+                    </span>
+                    <span class="prompt-label">Summarise the combined plan in 3 bullet points</span>
+                  </button>
+                  <button class="prompt-chip" type="button" data-prompt="What therapy tips apply to school-age kids?">
+                    <span class="prompt-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="8" />
+                        <path d="M9 10h.01" />
+                        <path d="M15 10h.01" />
+                        <path d="M8.8 14.2c1.7 1.7 4.7 1.7 6.4 0" />
+                      </svg>
+                    </span>
+                    <span class="prompt-label">What therapy tips apply to school-age kids?</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="sources-pane">
+          <h2>Retrieved Sources</h2>
+          <div id="sources"></div>
+        </section>
+      </section>
+    </main>
+    <script src="/static/app.js?v=sources-after-question-1"></script>
+  </body>
+</html>
