@@ -1,5 +1,7 @@
 const uploadForm = document.querySelector("#uploadForm");
 const fileInput = document.querySelector("#fileInput");
+const selectedFilesEl = document.querySelector("#selectedFiles");
+const uploadButton = document.querySelector("#uploadButton");
 const uploadStatus = document.querySelector("#uploadStatus");
 const documentsEl = document.querySelector("#documents");
 const docCountEl = document.querySelector("#docCount");
@@ -15,6 +17,7 @@ const themes = ["light", "dark"];
 const savedTheme = localStorage.getItem("document-assistant-theme");
 applyTheme(themes.includes(savedTheme) ? savedTheme : "light");
 syncThemeToggle();
+syncSelectedFiles();
 
 async function loadDocuments() {
   const response = await fetch("/api/documents");
@@ -41,30 +44,54 @@ function renderDocuments(documents) {
     : `<p class="empty-state">No documents indexed yet.</p>`;
 }
 
+fileInput.addEventListener("change", syncSelectedFiles);
+
+uploadForm.addEventListener("dragover", (event) => {
+  event.preventDefault();
+  uploadForm.classList.add("is-dragging");
+});
+
+uploadForm.addEventListener("dragleave", (event) => {
+  if (!uploadForm.contains(event.relatedTarget)) {
+    uploadForm.classList.remove("is-dragging");
+  }
+});
+
+uploadForm.addEventListener("drop", (event) => {
+  event.preventDefault();
+  uploadForm.classList.remove("is-dragging");
+  if (!event.dataTransfer.files.length) return;
+  fileInput.files = event.dataTransfer.files;
+  syncSelectedFiles();
+});
+
 uploadForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!fileInput.files.length) {
     uploadStatus.textContent = "Choose one or more files first.";
+    syncSelectedFiles({ preserveStatus: true });
     return;
   }
 
   const formData = new FormData();
-  Array.from(fileInput.files).forEach((file) => formData.append("files", file));
+  const selectedFiles = Array.from(fileInput.files);
+  selectedFiles.forEach((file) => formData.append("files", file));
 
-  uploadStatus.textContent = "Extracting text and building embeddings...";
-  const button = uploadForm.querySelector("button");
-  button.disabled = true;
+  uploadStatus.textContent = `Uploading and indexing ${selectedFiles.length} file(s)...`;
+  uploadButton.disabled = true;
   try {
     const response = await fetch("/api/upload", { method: "POST", body: formData });
     const data = await response.json();
     if (!response.ok) throw new Error(data.detail || "Upload failed");
     uploadStatus.textContent = `Indexed ${data.processed.length} file(s).`;
-    renderDocuments(data.documents);
+    await loadDocuments();
     fileInput.value = "";
+    syncSelectedFiles();
   } catch (error) {
     uploadStatus.textContent = error.message;
+    syncSelectedFiles({ preserveStatus: true });
   } finally {
-    button.disabled = false;
+    uploadButton.disabled = !fileInput.files.length;
   }
 });
 
@@ -174,6 +201,32 @@ function uniqueSourcesByDocument(sources) {
     byDocument.set(key, { ...source, chunk_count: 1 });
   });
   return Array.from(byDocument.values());
+}
+
+function syncSelectedFiles({ preserveStatus = false } = {}) {
+  const files = Array.from(fileInput.files || []);
+  uploadButton.disabled = !files.length;
+
+  if (!files.length) {
+    selectedFilesEl.innerHTML = `<p>No files selected yet.</p>`;
+    if (!preserveStatus && uploadStatus.textContent === "Ready to upload and index.") {
+      uploadStatus.textContent = "";
+    }
+    return;
+  }
+
+  const visibleFiles = files.slice(0, 4);
+  const remaining = files.length - visibleFiles.length;
+  selectedFilesEl.innerHTML = `
+    <p>${files.length} ${files.length === 1 ? "file" : "files"} selected</p>
+    <ul>
+      ${visibleFiles.map((file) => `<li>${escapeHtml(file.name)}</li>`).join("")}
+      ${remaining > 0 ? `<li>+ ${remaining} more</li>` : ""}
+    </ul>
+  `;
+  if (!preserveStatus) {
+    uploadStatus.textContent = "Ready to upload and index.";
+  }
 }
 
 function escapeHtml(value) {

@@ -226,6 +226,12 @@ h1 {
   transform: translateY(-1px);
 }
 
+.upload-zone.is-dragging .drop-zone {
+  background: rgba(61, 158, 120, 0.12);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
 .drop-zone input {
   height: 1px;
   opacity: 0;
@@ -243,6 +249,49 @@ h1 {
 .drop-zone strong {
   color: var(--accent);
   font-weight: 650;
+}
+
+.selected-files {
+  background: rgba(255, 254, 250, 0.06);
+  border: 1px solid rgba(61, 158, 120, 0.28);
+  border-radius: 12px;
+  color: var(--sidebar-secondary);
+  display: grid;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 12px;
+}
+
+.selected-files p,
+.selected-files ul {
+  margin: 0;
+}
+
+.selected-files p {
+  color: var(--sidebar-secondary);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.selected-files ul {
+  display: grid;
+  gap: 5px;
+  list-style: none;
+  padding: 0;
+}
+
+.selected-files li {
+  color: var(--sidebar-primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.dark-mode .selected-files {
+  background: rgba(255, 254, 250, 0.55);
 }
 
 .upload-icon {

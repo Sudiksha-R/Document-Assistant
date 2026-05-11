@@ -4,7 +4,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from .config import BASE_DIR
+from .config import BASE_DIR, MAX_UPLOAD_BYTES
 from .db import create_document, init_db, insert_chunks, list_documents
 from .embeddings import embed_texts
 from .llm import answer_question
@@ -22,6 +22,17 @@ app.add_middleware(
 
 class AskRequest(BaseModel):
     question: str
+
+
+def _upload_size(upload_file: UploadFile) -> int:
+    size = getattr(upload_file, "size", None)
+    if size is not None:
+        return int(size)
+
+    upload_file.file.seek(0, 2)
+    size = upload_file.file.tell()
+    upload_file.file.seek(0)
+    return size
 
 
 @app.on_event("startup")
@@ -51,6 +62,14 @@ def documents():
 async def upload(files: list[UploadFile] = File(...)):
     processed = []
     for upload_file in files:
+        size = _upload_size(upload_file)
+        if size > MAX_UPLOAD_BYTES:
+            limit_mb = MAX_UPLOAD_BYTES // (1024 * 1024)
+            raise HTTPException(
+                status_code=413,
+                detail=f"{upload_file.filename}: file is too large. Maximum upload size is {limit_mb} MB.",
+            )
+
         path = save_upload(upload_file.filename, upload_file.file)
         try:
             text = extract_text(path, upload_file.content_type)

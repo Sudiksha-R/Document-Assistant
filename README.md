@@ -245,7 +245,7 @@ ARCHITECTURE.md    Architecture diagram and design notes
 
 - `GET /api/health` checks that the backend is running.
 - `GET /api/documents` lists indexed documents.
-- `POST /api/upload` uploads and indexes one or more files under the `files` field.
+- `POST /api/upload` uploads and indexes one or more files under the `files` field, with a 10 MB per-file limit for the local MVP.
 - `POST /api/ask` accepts `{ "question": "..." }` and returns `{ answer, provider, sources }`.
 
 ## Reset Local Data
